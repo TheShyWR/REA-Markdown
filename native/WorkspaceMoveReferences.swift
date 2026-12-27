@@ -77,7 +77,7 @@ struct MoveReferencePathCheck: Hashable {
                 if part == ".." {
                     guard parts.popLast() != nil else {
                         if changed || matches(expected) { throw unsafe }
-                        if hops > 0 { try checkExit(prefix + "../" + pending.reversed().joined(separator:"/")) }
+                        try checkExit(prefix + "../" + pending.reversed().joined(separator:"/"))
                         return
                     }
                     continue
@@ -122,6 +122,9 @@ struct MoveReferencePathCheck: Hashable {
             }
         }
         try inspect(oldTraversal,expected:oldTarget)
+        // Image URLs can collapse ".." before resolving a directory link.
+        // Check that spelling too, keeping the original traversal for diagnostics.
+        if oldTraversal != oldTarget { try inspect(oldTarget,expected:oldTarget) }
         if changed { try inspect(newTraversal,expected:newTarget) }
     }
 
