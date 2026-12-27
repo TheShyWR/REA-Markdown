@@ -2,7 +2,9 @@
 
 以本机 macOS Typora 1.9.4 / 7260 为功能基准。最新正式版本为 0.47.0，采用 REA Markdown 青蓝折带 R 图标。下表链接对应 GitHub Release；每个安装包均有同名 SHA-256 校验文件。
 
-**0.48.0（50）本地候选版**　[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 首轮修订，待第二轮独立审计，未发布。产品提交 `dc03383`，Apple Silicon 包 `REA-Markdown-0.48.0-macos-arm64.zip` 共 5,173,054 字节，SHA-256 为 `e6b34160b462f87815c9a71a111135f09f0fee5b4533dea88f07137e6153a9bc`。本机临时签名，未公证。留存于[验收目录](VALIDATION.md)的 audit-1/。
+**0.48.0（50）本地候选版**　[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 第二轮修订，待复审，未发布。产品提交 `460e330`，Apple Silicon 包 `REA-Markdown-0.48.0-macos-arm64.zip` 共 5,173,357 字节，SHA-256 为 `9f63f6152caaf723db49e88a85876c2b7c56bbd72c8dce36379fe3b90050e44a`。本机临时签名，未公证。留存于[验收目录](VALIDATION.md)的 audit-2/。
+
+首轮修订包（产品提交 `dc03383`，第二轮受审 HEAD `6d3568f`）保留在 audit-1/，共 5,173,054 字节，SHA-256 为 `e6b34160b462f87815c9a71a111135f09f0fee5b4533dea88f07137e6153a9bc`。
 
 同名的审计前包（产品提交 `6eb26b7`）保留在版本验收目录根部 `0.48.0-validation/`，共 5,155,894 字节，SHA-256 为 `9f0961584bcbe81c15913a1758bc4d0627c2d5d17830321579a639ecfd283067`。旧首包另存于 candidate-1/。下表仅列正式发布。
 

@@ -1,6 +1,6 @@
 # 剩余任务与开发批次
 
-2026-12-27，0.48.0（50）文件与附件候选版完成首轮审计修订及[本地复验](VALIDATION.md)。[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 等待第二轮外部独立审计及所有者确认。正式版仍为 0.47.0。原自动发布授权暂停，见[交接](../.agent/HANDOFF.md)。
+2026-12-27，0.48.0（50）文件与附件候选版完成第二轮审计 P1 修订及[本地复验](VALIDATION.md)。[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 等待外部复审及所有者确认。正式版仍为 0.47.0。原自动发布授权暂停，见[交接](../.agent/HANDOFF.md)。
 
 ## 目标和口径
 
@@ -34,7 +34,7 @@
 
 ## 0.48 审计及后续接续
 
-1. 在 `feature/0.48-file-attachments` 的现有 PR 核对 [P0 交接](../.agent/HANDOFF.md)和[文件操作边界](FILE_OPERATIONS.md)。复审重点为其他窗口的实时依赖、正文批次最终提交前的目标复验、回滚独立性和工作空间内符号链接的两端检查。位置提交后到建立日志前仍有中断风险。
+1. 在 `feature/0.48-file-attachments` 的现有 PR 核对 [P0 交接](../.agent/HANDOFF.md)和[文件操作边界](FILE_OPERATIONS.md)。复审重点为越根返回、根内目录链接与 URL 归约顺序，以及其他窗口、草稿和副本中的间接依赖。位置提交后到建立日志前仍有中断风险。
 2. [GAP-001](../.agent/MEMORY_GAPS.md) 的界面行为已有实测。保留单 BOM 的产品预期待确认项，不以源码界面推断保护是否触发。
 3. 等待独立审计及所有者确认。后续功能批次优先评估混合行尾替换、保存恢复和转换预设，具体范围待定。
 

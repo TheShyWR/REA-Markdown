@@ -13,18 +13,21 @@ cd /Users/anonymouswr/Documents/Codex/2026-10-23/bang-q-w
 node --test outputs/0.*-validation/*.test.mjs
 ```
 
-以下命令从仓库根运行。浏览器测试读取当前 `dist/`，修改前端后先用 `npm run build:mac` 更新构建。仅复核本轮留存件时，设置两个目录变量，执行最后四条即可，无需重新打包。
+以下命令从仓库根运行。浏览器测试读取当前 `dist/`，修改前端后先用 `npm run build:mac` 更新构建。仅复核第二轮留存件时，设置目录变量后执行最后五条即可，无需重新打包。
 
 ```sh
 evidence="$HOME/Documents/Codex/2026-10-23/bang-q-w/outputs/0.48.0-validation"
-revision="$evidence/audit-1"
+previous="$evidence/audit-1"
+revision="$evidence/audit-2"
 zsh "$evidence/regression.zsh"
-zsh "$revision/audit.zsh" after
-zsh "$revision/restore.zsh"
-node "$revision/live.mjs"
+zsh "$previous/audit.zsh" after
+zsh "$previous/restore.zsh"
+node "$previous/live.mjs"
+zsh "$revision/probe.zsh" after
 python3 "$revision/check-final.py"
-python3 "$revision/retry.py" verify
-python3 "$revision/after/ui-check.py"
+python3 "$revision/event.py" verify
+python3 "$revision/verify.py" after final
+python3 "$revision/verify-evidence.py"
 shasum -a 256 -c "$revision/after/tested-sources.sha256"
 ```
 
@@ -41,7 +44,26 @@ node --test 0.24.0-validation/markers.test.mjs 0.24.0-validation/mode-selection.
 
 把可重跑脚本、夹具、失败记录、解压包及公开回下载凭证及时放入本版持久目录。0.47.0 的最终包在 `release-package/`，发布回执在 `public/publication-receipt.json`，归档文件可用同目录下的 `check-final.py` 复核。更早的暂停说明记录当时状态。
 
-## 0.48.0（50）首轮外部审计修订（2026-12-26 至 27，待第二轮复审）
+## 0.48.0（50）第二轮外部审计修订（2026-12-27，待复审）
+
+PR #3 以 `6d3568f` 为受审基线。本轮仅修改 [checkAttachment](../native/WorkspaceMoveReferences.swift) 的路径判断，产品提交 `460e330`。证据在 `outputs/0.48.0-validation/audit-2/`，修前、修后分存 before/ 和 after/。本地候选包及摘要见[版本索引](VERSIONS.md)。未发布。
+
+**修前实证**　以 notes 为根，short 指向 real。把 A 的 real/old.png 改为 real/new.png。在两个独立工作空间，旧包均只预览并更新 A。B 的 `../notes/short/old.png` 从可读取变为失效，C 的 `../notes/short/new.png` 从缺失变为读到原图。其他正文仍是原地址。实时窗口及未首存副本也漏拦。B 界面仍可能显示已有图片，以磁盘状态和 ImageAssets 再读取为准。见 before/ui.txt、ui-bytes.log、baseline.log 及各用例的 plans.json 和 snapshot.json。
+
+| 条件 | 修前路径证据 | 修后判据 |
+|---|---|---|
+| 先越根再返回 | JS 给出未归约地址和 notes/short 下的目标，改写数为 1、0。Swift 在首个越根的 `..` 上因 hops 为 0 提前返回 | 即使此前未遇链接，也仅用字符串判断剩余地址是否返回。若返回则拒绝，明确无关的根外路径仍放行 |
+| `via → real/sub`，地址为 `via/../short/old.png` 或 new.png | 图片 URL 先消去 `via/..`，经 short 指向 real。原生逐段展开后却检查 real/short，漏掉旧图及缺失目标 | 同时核对原始遍历和归约目标。危险路径报出对应文稿与原地址，不改写别名 |
+
+**同一套专项**　仓外 probe.zsh 结合现有 JS 规划器、Swift 原生检查及真实文件，只在测试副本增加路径记录。before/baseline.log 中 84 项有 48 项未达到保护要求，after/fixed.log 为 84/84。两类路径、两个端点、PNG 与 CSV、磁盘与实时窗口及副本交叉的 24 项均验证读取结果和拒绝后状态。其他对照包括编码、重复返回、相似根名、无关根外地址、普通移动与重新关联。after/verification.log 复核了路径检查所记录的 764 次目录探查，未越出各自根目录。首版夹具把直接改写及已有直接占用提示误判为失败，已保留原日志并在修产品前修正对照。路径日志复核按实际父目录区分 short 链接和同名的 real/short，未将早期检查结果计入。
+
+**新解压包实机**　Computer Use 核实 `audit-2/release-package/REA Markdown.app` 和 Web 资源完整路径。PNG、CSV 分开验证 A+B 及 A+C，另验两种根内 PNG 地址。新标签、中断后恢复的 B 窗口、未首存副本均在预览阶段被点名拦截。每组各自的拒绝前后恢复文件逐字节相同，原文与附件不变，目标未创建。仍能键入和撤销。无关根外地址不参与改写，普通移动成功，正常重新关联保留原件和查询片段。见 after/ui.txt、draft-check.log、ui-final.log 和 verification.log。恢复进程变更前后的元数据不作相等要求。
+
+**P0 及完整回归**　直接未保存引用仍会拦截。外部进程监听首稿写入事件，分别在移动中同字节换身份、重新关联中原地改写。两组在 1/32 后中止，A.md 已回滚，B001.md 未写，64 稿原字节和外部附件均已核验。移动后的实际位置保留。见 after/event-move.log、event-link.log、events-verified.log。首轮专项 41 组、恢复对照和浏览器快照通过（r1.log、restore.log、live.log）。版本目录 full-CqcosqNR/ 和 regression-BFj0bPTn/ 记录 202 项 JS、历史原生及浏览器、42 个本版原生断言、11 组结构化文稿检查通过。npm audit 为 0 项告警。跨层不累计。
+
+**边界**　目录访问结论限本轮路径检查记录。未探查工作空间外的真实链接链条，未覆盖网络卷、断电或所有跨进程时序。真实输入法候选窗、实体打印、其他附件类型和公证未在本轮实测。
+
+## 0.48.0（50）首轮外部审计修订（2026-12-26 至 27，第二轮受审基线）
 
 PR #3 审计基线 `8489f88`。产品修订为 `3ce4e61` 和 `dc03383`，对应[本轮 ZIP](VERSIONS.md)。未发布。以下证据均为本机合成样例。除原回归目录外，均在 `outputs/0.48.0-validation/audit-1/`。不合计不同轮次和测试层次的通过数。
 
