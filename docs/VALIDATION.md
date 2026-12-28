@@ -2,7 +2,7 @@
 
 ## 验证入口
 
-当前版本为 0.47.0。以下按版本记录实际执行的验收。功能边界见 EXTENSIONS.md、FILE_OPERATIONS.md，现役缺口见 ROADMAP.md。
+本地候选版为 0.48.0（50），正式版为 0.47.0。以下按版本记录实际执行的验收。功能边界见 EXTENSIONS.md、FILE_OPERATIONS.md，现役缺口见 ROADMAP.md。
 
 本机持久验证目录：`/Users/anonymouswr/Documents/Codex/2026-10-23/bang-q-w`。测试脚本和样例留在该目录的 `outputs/0.*-validation/`，不放回源码仓库。仓库没有 `npm test`。
 
@@ -13,18 +13,25 @@ cd /Users/anonymouswr/Documents/Codex/2026-10-23/bang-q-w
 node --test outputs/0.*-validation/*.test.mjs
 ```
 
-以下命令从仓库根运行。浏览器测试读取当前 `dist/`，修改前端后先用 `npm run build:mac` 更新构建。只复核归档包时，设置 `evidence` 后执行最后两条即可，无需重新打包。
+以下命令从仓库根运行。浏览器测试读取当前 `dist/`，修改前端后先用 `npm run build:mac` 更新构建。仅复核第二轮留存件时，设置目录变量后执行最后五条即可，无需重新打包。
 
 ```sh
-evidence=/Users/anonymouswr/Documents/Codex/2026-10-23/bang-q-w/outputs/0.47.0-validation
-zsh "$evidence/../0.46.0-validation/native.zsh"
-zsh "$evidence/regress.zsh"
-node "$evidence/browser.mjs"
-python3 "$evidence/check-final.py"
-swift "$evidence/pdf.swift" "$evidence/final/Structured047.pdf"
+evidence="$HOME/Documents/Codex/2026-10-23/bang-q-w/outputs/0.48.0-validation"
+previous="$evidence/audit-1"
+revision="$evidence/audit-2"
+zsh "$evidence/regression.zsh"
+zsh "$previous/audit.zsh" after
+zsh "$previous/restore.zsh"
+node "$previous/live.mjs"
+zsh "$revision/probe.zsh" after
+python3 "$revision/check-final.py"
+python3 "$revision/event.py" verify
+python3 "$revision/verify.py" after final
+python3 "$revision/verify-evidence.py"
+shasum -a 256 -c "$revision/after/tested-sources.sha256"
 ```
 
-原生回归串联历史夹具、0.39 的写作偏好、0.40 的会话、0.41 的导航、0.42 的改名、0.43 的链接及 0.44 的简写偏好检查，真实转换依赖 0.27.0 目录下留存的 Pandoc。浏览器脚本包含上述 JS 测试、十五组实际前端与原生桥替身回归、0.46 的围栏兼容检查，以及 0.38 的取消与快速重输、0.44 的原位输入专项。`check-final.py` 检查本版归档应用、样稿、编辑结果和实际导出的 HTML，PDFKit 脚本列出页数、文字和链接，公开下载比对另见[发布流程](RELEASING.md)。
+原生回归串联历史夹具、0.39 的写作偏好、0.40 的会话、0.41 的导航、0.42 的改名、0.43 的链接及 0.44 的简写偏好检查，真实转换依赖 0.27.0 目录下留存的 Pandoc。浏览器脚本包含上述 JS 测试、十五组实际前端与原生桥替身回归、0.46 的围栏兼容检查，以及 0.38 的取消与快速重输、0.44 的原位输入专项。`regression.zsh` 还调用 0.47 的结构化文稿检查和本版附件检查。核对新生成的 full-* 目录中 native.ok、browser.ok 及各项日志。旧包的导出、移动和回滚样稿仍可用原目录的 output-check.py、round.py moved、rollback.py repaired 和 0.47 的 pdf.swift 复核。
 
 从仓库外的 `outputs/` 运行以下基线，覆盖标记显隐、源码选区、HTML 样式、按键、链接、混合行尾、表格及围栏。完整验收仍需运行全套回归。新版本沿用此前的浏览器和原生入口，新增测试写入新目录，避免覆盖旧证据。
 
@@ -36,6 +43,55 @@ node --test 0.24.0-validation/markers.test.mjs 0.24.0-validation/mode-selection.
 实机验收先发现当前会话的 Computer Use 接口并读取工具说明。0.46.0 使用 `cua_repl` 和 `cua.getApp(完整路径)`。新会话、内核重置或换包后，重新绑定目标并验证一次可撤回的界面操作。核对解压 app 路径及辅助功能树里的 Web 资源 URL，避免同名旧进程干扰。分别记录浏览器替身、原生测试和最终包实机结果。对照 Typora 时若出现信息窗口，可点正常的“关闭”按钮后重新核对当前文档，再继续原定步骤。若无法恢复操作，记录实际提示并及时告知用户，不改授权设置。
 
 把可重跑脚本、夹具、失败记录、解压包及公开回下载凭证及时放入本版持久目录。0.47.0 的最终包在 `release-package/`，发布回执在 `public/publication-receipt.json`，归档文件可用同目录下的 `check-final.py` 复核。更早的暂停说明记录当时状态。
+
+## 0.48.0（50）第二轮外部审计修订（2026-12-27，待复审）
+
+PR #3 以 `6d3568f` 为受审基线。本轮仅修改 [checkAttachment](../native/WorkspaceMoveReferences.swift) 的路径判断，产品提交 `460e330`。证据在 `outputs/0.48.0-validation/audit-2/`，修前、修后分存 before/ 和 after/。本地候选包及摘要见[版本索引](VERSIONS.md)。未发布。
+
+**修前实证**　以 notes 为根，short 指向 real。把 A 的 real/old.png 改为 real/new.png。在两个独立工作空间，旧包均只预览并更新 A。B 的 `../notes/short/old.png` 从可读取变为失效，C 的 `../notes/short/new.png` 从缺失变为读到原图。其他正文仍是原地址。实时窗口及未首存副本也漏拦。B 界面仍可能显示已有图片，以磁盘状态和 ImageAssets 再读取为准。见 before/ui.txt、ui-bytes.log、baseline.log 及各用例的 plans.json 和 snapshot.json。
+
+| 条件 | 修前路径证据 | 修后判据 |
+|---|---|---|
+| 先越根再返回 | JS 给出未归约地址和 notes/short 下的目标，改写数为 1、0。Swift 在首个越根的 `..` 上因 hops 为 0 提前返回 | 即使此前未遇链接，也仅用字符串判断剩余地址是否返回。若返回则拒绝，明确无关的根外路径仍放行 |
+| `via → real/sub`，地址为 `via/../short/old.png` 或 new.png | 图片 URL 先消去 `via/..`，经 short 指向 real。原生逐段展开后却检查 real/short，漏掉旧图及缺失目标 | 同时核对原始遍历和归约目标。危险路径报出对应文稿与原地址，不改写别名 |
+
+**同一套专项**　仓外 probe.zsh 结合现有 JS 规划器、Swift 原生检查及真实文件，只在测试副本增加路径记录。before/baseline.log 中 84 项有 48 项未达到保护要求，after/fixed.log 为 84/84。两类路径、两个端点、PNG 与 CSV、磁盘与实时窗口及副本交叉的 24 项均验证读取结果和拒绝后状态。其他对照包括编码、重复返回、相似根名、无关根外地址、普通移动与重新关联。after/verification.log 复核了路径检查所记录的 764 次目录探查，未越出各自根目录。首版夹具把直接改写及已有直接占用提示误判为失败，已保留原日志并在修产品前修正对照。路径日志复核按实际父目录区分 short 链接和同名的 real/short，未将早期检查结果计入。
+
+**新解压包实机**　Computer Use 核实 `audit-2/release-package/REA Markdown.app` 和 Web 资源完整路径。PNG、CSV 分开验证 A+B 及 A+C，另验两种根内 PNG 地址。新标签、中断后恢复的 B 窗口、未首存副本均在预览阶段被点名拦截。每组各自的拒绝前后恢复文件逐字节相同，原文与附件不变，目标未创建。仍能键入和撤销。无关根外地址不参与改写，普通移动成功，正常重新关联保留原件和查询片段。见 after/ui.txt、draft-check.log、ui-final.log 和 verification.log。恢复进程变更前后的元数据不作相等要求。
+
+**P0 及完整回归**　直接未保存引用仍会拦截。外部进程监听首稿写入事件，分别在移动中同字节换身份、重新关联中原地改写。两组在 1/32 后中止，A.md 已回滚，B001.md 未写，64 稿原字节和外部附件均已核验。移动后的实际位置保留。见 after/event-move.log、event-link.log、events-verified.log。首轮专项 41 组、恢复对照和浏览器快照通过（r1.log、restore.log、live.log）。版本目录 full-CqcosqNR/ 和 regression-BFj0bPTn/ 记录 202 项 JS、历史原生及浏览器、42 个本版原生断言、11 组结构化文稿检查通过。npm audit 为 0 项告警。跨层不累计。
+
+**边界**　目录访问结论限本轮路径检查记录。未探查工作空间外的真实链接链条，未覆盖网络卷、断电或所有跨进程时序。真实输入法候选窗、实体打印、其他附件类型和公证未在本轮实测。
+
+## 0.48.0（50）首轮外部审计修订（2026-12-26 至 27，第二轮受审基线）
+
+PR #3 审计基线 `8489f88`。产品修订为 `3ce4e61` 和 `dc03383`，对应[本轮 ZIP](VERSIONS.md)。未发布。以下证据均为本机合成样例。除原回归目录外，均在 `outputs/0.48.0-validation/audit-1/`。不合计不同轮次和测试层次的通过数。
+
+**修复前**　旧解压包的后台 B 标签新增图片但未保存，A 移动后只改了 A，B 切回排版显示缺图。未首存副本也保留失效旧地址。见 before/observations.txt 和 before/Live、before/Copy。旧代码原生专项 30 组中有 18 组未满足保护要求，包括移动和重新关联各 5 组并发变化，以及 PNG、CSV 各 4 组间接引用。直接引用新路径的保护已生效。见 before/first.log、first.swift。首次实机移动注入误操作了同名旧包，已按 Web 资源 URL 识别并隔离到 before/event-old/，未计入修订包结果。
+
+**修复后**　新包由 Computer Use 绑定 `audit-1/release-package/REA Markdown.app`，核对进程和资源 URL。验收中断后从未写入的 MoveRetry 样例恢复，重启已失效的监听。见 after/desktop.txt、process.txt、check-final.log。严格签名和 67 个解压文件比对通过。
+
+| 审计问题 | 复测结果 | 仓外证据（after/） |
+|---|---|---|
+| 其他窗口和副本 | 未保存标签、独立窗口、已保存仍打开的相关稿、未首存副本均被点名拦截。副本保存关闭后两稿同步修复并重开。不同目录同名引用获准，取消不写入，成功后无关稿仍可键入和两步撤销。只重新关联时原图和独立副本保持原地址 | desktop.txt、first-window-check.log、cancel-check.log、ui-check.log |
+| 批次期间目标变化 | 外部监听首稿文件事件，移动时以同字节新文件替换目标，重新关联时原地改写。两组均在 1/32 后中止，列明首稿 A.md 已回滚、下一稿 B001.md 失败。64 份正文与各自基线的 SHA-256 一致，外部版本保留。移动后的附件不回移 | event-move-resume.log、event-link.log、event-verified.log、move-observed.bin、link-observed.bin 及原始清单 |
+| 间接共享及误连 | 真实目录链接下分别拦截 B 的 short/old.png 和 C 的 short/new.png，保留原件及缺失状态。工作空间外无关引用不改写。专项另覆盖文件链接、链式链接、循环、预览后改链、越界再返回、PNG 和 CSV | Aliases、TargetOnly、Outside、ui-check.log、audit-final.log、restore.log |
+
+**独立专项**　最终 audit-final.log 41 组全过。audit.zsh 仅在仓外测试副本中于正文写入后注入变化，覆盖首稿后、末稿后至日志结束前、同字节换身份、移走、改写、还原修改时间、更换父目录及外部同时修改正文。冲突稿保留外部版本并留下待处理路径和原文备份。extra.log 保留了绕出再返回的初次失败。restore.log 为原生恢复草稿、恢复副本及路径检查对照，记录目录访问只到工作空间内的链接项。live-final.log 为浏览器编辑器与桥接替身，覆盖输入法组合事件、过期上下文、冻结释放和副本基准。live-first.log 为夹具未等组合结束的失败记录。未在正式包植入同步点。
+
+**完整回归及边界**　版本目录 full-idtxGDpQ/ 和 regression-HrmmBNAL/ 记录 JS 202/202、历史原生和浏览器、0.48 原生 42 个断言、结构化文稿 11 组通过，含公式、图表、HTML、表格与混合行尾。after/npm-audit.json 为 0 项告警。恢复草稿和输入法组合仅作原生或浏览器对照，本轮实机聚焦审计三项。下节导出实测属于审计前包。未验证断电、网络卷、外部链接链条和最后复核后的所有并发时序。保留构建警告，未签 Developer ID、未公证。
+
+## 0.48.0 文件与附件（2026-12-25，审计前候选版）
+
+证据位于 `outputs/0.48.0-validation/`。产品提交 `6eb26b7` 对应 [0.48.0（50）本地 ZIP](VERSIONS.md)，无正式标签、公开附件或发布回执。仓外夹具、脚本和日志仅保存在验收机。
+
+- **原版**　Computer Use 核对本机 Typora 1.9.4 / 7260 和 Typora048.md 完整路径。正常关闭信息窗。共享图显示，丢失图保留源码。右键“重命名 / 移动图片到…”出现原路径失效警告，取消后原件摘要一致。仅据此对照提示和取消，未推定原版会联动修复所有文稿。见 fixtures.py、typora.txt。
+- **问题复现与修复**　首包与解压件保留在 candidate-1/。首轮只读目录写入中断 2/3，自动回滚后重新关联成功，见 partial-verified.log。regress-edges.log 复现未解析的 TOML 文首伪链接和外链包裹同址图片时的位置顺序问题。修订后拒绝不明文首改写，按源码顺序验证嵌套地址。保留两轮记录，结果不相加。
+- **完整回归**　最终 full-oTqw3aEt/ 的 regress.log 和 regression-MEzx8O2N/ 记录 202 项 JS 全过（原 195 加 7）、历史浏览器、输入法模拟、混合行尾、表格与围栏。structured.log 的 11 组浏览器及桥接替身通过。native.log 为历史原生回归，native-48.log 的 42 个断言覆盖真实文件与解析器、越界、符号链接、占用、同字节替换、错误改写、同名冲突、原图变更、草稿、历史、回滚和反向移动。npm-audit.json 记录 0 告警。
+- **解压实机**　check-final.log 核对 SHA-256、版本、严格签名和 67 个解压文件。Computer Use 按 release-package/REA Markdown.app 和 Web 资源 URL 绑定。Round2 工作空间通过“文件操作 → 管理本地附件…”拒绝 TOML 伪链接和同名不同内容的目标，修复丢失图片，改名三稿共享的 CSV。移动预览取消无写入。外部追加后确认被拒绝，重新预览保留追加行。4 稿 6 个地址包含嵌套链接及带查询和片段的引用定义。只读目录下第四稿写入失败，前三稿逆序恢复，附件留在 target/blue.png。恢复目录权限后重新关联 4 稿 6 处，正反向改名通过。历史载入后放弃预览，重载磁盘，编辑、撤销、重做、撤销、保存及重开通过。移动带 BOM 的 CRLF 文稿复制 1 张图片，保留原件，修复下载链接。见 interactions.txt、round.log、rollback-snapshot/ 和 round.py。对照原字节核查代码示例、标题、混合行尾、文件末尾、原附件及同名旁件。
+- **单 BOM**　合成相同正文，有无 UTF-8 BOM 交叉 LF 和 CRLF。新窗口和已记录位置、复用窗口分开观察。最终包 C 组保存重开，LF 两份排版，CRLF 两份显示源码保护。首包另验证沿用源码但无保护、显式切换并保存光标后分别恢复源码与排版。所有 BOM 样例保存后摘要不变。见 bom-ui.txt、before.json、round.log。产品预期见 [GAP-001](../.agent/MEMORY_GAPS.md)。
+- **输出**　Output/ 内使用 0.47 合成样稿副本。正文目录第三项定位后键入、撤销、重做、保存及重开仅修改第二个同名标题。菜单导出的 HTML 含四个对应锚点、元数据、MathML、SVG、行内标签及 LaTeX 围栏。PDFKit 检出 1 页、5 个有效链接、公式编号和图表文字。另验错误公式阻止导出、修正后恢复预览及源码撤销。见 output-check.log 和 pdf.log。
+- **未覆盖**　未验证断电、网络卷、任意并发时序、所有附件格式的实机操作、实体打印、所有转换格式、真实输入法候选窗及超大跨页图表。打包保留 Vite 分块、import.meta 及 AppKit 过时接口警告。未进行正式签名公证、发布或公开回下载。
 
 ## 0.47.0 结构化文稿（2026-12-23）
 
