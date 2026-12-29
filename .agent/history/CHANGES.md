@@ -14,3 +14,6 @@
 - 2026-12-27 | update | 以产品提交 `dc03383` 关联新旧包、[验收](../../docs/VALIDATION.md)与[交接](../HANDOFF.md)。原 PR #3 等待第二轮审计，保留 0.47.0 正式快照和授权暂停状态。
 - 2026-12-27 | update | 依据 PR #3 第二轮 P1 的独立复现、图片实际读取路径与 84 项对照，补充 [DEC-014、DEC-015](../DECISIONS.md)，登记 audit-2 验收位置。
 - 2026-12-27 | update | `460e330` 对应第二轮修订包。按[验收记录](../../docs/VALIDATION.md)核对中断前后证据、草稿字节及 P0 回归，更新[交接](../HANDOFF.md)，保持未发布。
+- 2026-12-29 | release | [0.48.0（50）发布快照](0.48.0-baseline.md) · 完成单次授权交付及回下载核验，更新入口和交接，保留后续自动发布暂停状态。
+- 2026-12-29 | update | 按所有者要求明确[发布后归档流程](../../docs/RELEASING.md)，通过独立文档 PR 提交外部审查，更新[交接](../HANDOFF.md)与[未决项](../MEMORY_GAPS.md)。
+- 2026-12-29 | update | [PR #4](https://github.com/TheShyWR/REA-Typora-Project/pull/4) 首轮审查（`04e61c1`）后，移除交接修订可延至下一版的旧规则，[交接](../HANDOFF.md)改为引导接续时在 GitHub 核实审查和合并状态。

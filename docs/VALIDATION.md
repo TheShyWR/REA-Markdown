@@ -2,7 +2,7 @@
 
 ## 验证入口
 
-本地候选版为 0.48.0（50），正式版为 0.47.0。以下按版本记录实际执行的验收。功能边界见 EXTENSIONS.md、FILE_OPERATIONS.md，现役缺口见 ROADMAP.md。
+当前正式版为 0.48.0（50）。以下按版本记录实际执行的验收。功能边界见 EXTENSIONS.md、FILE_OPERATIONS.md，现役缺口见 ROADMAP.md。
 
 本机持久验证目录：`/Users/anonymouswr/Documents/Codex/2026-10-23/bang-q-w`。测试脚本和样例留在该目录的 `outputs/0.*-validation/`，不放回源码仓库。仓库没有 `npm test`。
 
@@ -42,11 +42,25 @@ node --test 0.24.0-validation/markers.test.mjs 0.24.0-validation/mode-selection.
 
 实机验收先发现当前会话的 Computer Use 接口并读取工具说明。0.46.0 使用 `cua_repl` 和 `cua.getApp(完整路径)`。新会话、内核重置或换包后，重新绑定目标并验证一次可撤回的界面操作。核对解压 app 路径及辅助功能树里的 Web 资源 URL，避免同名旧进程干扰。分别记录浏览器替身、原生测试和最终包实机结果。对照 Typora 时若出现信息窗口，可点正常的“关闭”按钮后重新核对当前文档，再继续原定步骤。若无法恢复操作，记录实际提示并及时告知用户，不改授权设置。
 
-把可重跑脚本、夹具、失败记录、解压包及公开回下载凭证及时放入本版持久目录。0.47.0 的最终包在 `release-package/`，发布回执在 `public/publication-receipt.json`，归档文件可用同目录下的 `check-final.py` 复核。更早的暂停说明记录当时状态。
+把可重跑脚本、夹具、失败记录、解压包及公开回下载凭证及时放入本版持久目录。0.48.0 的最终验收目录是仓外的 `outputs/0.48.0-validation/audit-2/`。该目录下的 `REA-Markdown-0.48.0-macos-arm64.zip` 和同名 `.zip.sha256` 文件为验收原件，`public/` 保存公开回下载的两件副本及回执 `public/publication-receipt.json`。版本目录根部和 `audit-1/` 的同名包均为早期验收件。
 
-## 0.48.0（50）第二轮外部审计修订（2026-12-27，待复审）
+0.47.0 的最终包在 `release-package/`，发布回执在 `public/publication-receipt.json`，归档文件可用同目录下的 `check-final.py` 复核。更早的暂停说明记录当时状态。
 
-PR #3 以 `6d3568f` 为受审基线。本轮仅修改 [checkAttachment](../native/WorkspaceMoveReferences.swift) 的路径判断，产品提交 `460e330`。证据在 `outputs/0.48.0-validation/audit-2/`，修前、修后分存 before/ 和 after/。本地候选包及摘要见[版本索引](VERSIONS.md)。未发布。
+## 0.48.0（50）正式发布核验（2026-12-29）
+
+所有者确认三轮独立审计通过，单次授权发布。[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 合并提交 `4b90099` 的文件树与受审 HEAD `5903695` 相同。发布前确认无重复发布任务，复查 audit-2 的原 ZIP、校验文件、版本、严格签名及 67 个解压文件。未重新打包、签名或重跑产品测试。
+
+[Actions](https://github.com/TheShyWR/REA-Typora-Project/actions/runs/52515318040) 成功发布并清理队列。[正式 Release](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.48.0) 的 ZIP 直链下载超时后，按附件 ID 重试成功。ZIP 与校验文件均通过 `cmp` 和 SHA-256 核验。原件、队列及公开下载字节一致，摘要见[版本索引](VERSIONS.md)。证据在 `audit-2/public/` 的 publication-receipt.json、queue.log、remote-refs.txt、workflow.json、release.json 和 verify.log。设置上文目录变量后，可用以下命令复核留存件。
+
+```sh
+(cd "$revision/public" && shasum -a 256 -c REA-Markdown-0.48.0-macos-arm64.zip.sha256)
+cmp "$revision/REA-Markdown-0.48.0-macos-arm64.zip" "$revision/public/REA-Markdown-0.48.0-macos-arm64.zip"
+cmp "$revision/REA-Markdown-0.48.0-macos-arm64.zip.sha256" "$revision/public/REA-Markdown-0.48.0-macos-arm64.zip.sha256"
+```
+
+## 0.48.0（50）第二轮外部审计修订（2026-12-27，最终验收件）
+
+PR #3 以 `6d3568f` 为受审基线。本轮仅修改 [checkAttachment](../native/WorkspaceMoveReferences.swift) 的路径判断，产品提交 `460e330`。证据在 `outputs/0.48.0-validation/audit-2/`，修前、修后分存 before/ 和 after/。此包后续用于正式发布，摘要见[版本索引](VERSIONS.md)。
 
 **修前实证**　以 notes 为根，short 指向 real。把 A 的 real/old.png 改为 real/new.png。在两个独立工作空间，旧包均只预览并更新 A。B 的 `../notes/short/old.png` 从可读取变为失效，C 的 `../notes/short/new.png` 从缺失变为读到原图。其他正文仍是原地址。实时窗口及未首存副本也漏拦。B 界面仍可能显示已有图片，以磁盘状态和 ImageAssets 再读取为准。见 before/ui.txt、ui-bytes.log、baseline.log 及各用例的 plans.json 和 snapshot.json。
 
