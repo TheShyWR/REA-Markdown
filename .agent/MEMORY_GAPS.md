@@ -2,6 +2,8 @@
 
 2026-12-24 以 v0.47.0 和发布后的文档提交 `d75e15f` 核对。只登记影响判断的证据问题。[产品差异](../docs/ROADMAP.md)仍由路线图管理。补证后沿用原编号并注明日期、来源及适用版本。
 
+2026-12-29 [0.48.0 正式发布](history/0.48.0-baseline.md)后，GAP-001 的单 BOM 产品预期仍待所有者确认，继续开放。GAP-002 至 GAP-005 沿用原有待补证状态。
+
 ## GAP-001 · 未解决冲突 · 单个 UTF-8 BOM 是否必然切到源码
 
 [扩展说明](../docs/EXTENSIONS.md)把 BOM 列入保护范围。[markdownProtection](../src/safety.js)确实检查首字符，但普通打开路径经 [DocumentStore.decode](../native/DocumentStore.swift) 先移走一个 BOM，[payload](../native/App.swift) 向 [load](../src/main.js) 传解码文本，`saveBytes` 再依字节基线恢复它。

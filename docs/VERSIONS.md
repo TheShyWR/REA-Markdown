@@ -1,8 +1,8 @@
 # 版本、源码与下载
 
-以本机 macOS Typora 1.9.4 / 7260 为功能基准。最新正式版本为 0.47.0，采用 REA Markdown 青蓝折带 R 图标。下表链接对应 GitHub Release；每个安装包均有同名 SHA-256 校验文件。
+以本机 macOS Typora 1.9.4 / 7260 为功能基准。最新正式版本为 0.48.0，采用 REA Markdown 青蓝折带 R 图标。下表链接对应 GitHub Release；每个安装包均有同名 SHA-256 校验文件。
 
-**0.48.0（50）本地候选版**　[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 第二轮修订，待复审，未发布。产品提交 `460e330`，Apple Silicon 包 `REA-Markdown-0.48.0-macos-arm64.zip` 共 5,173,357 字节，SHA-256 为 `9f63f6152caaf723db49e88a85876c2b7c56bbd72c8dce36379fe3b90050e44a`。本机临时签名，未公证。留存于[验收目录](VALIDATION.md)的 audit-2/。
+**[0.48.0（50）正式版](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.48.0)**　2026-12-29 发布。[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 合并提交 `4b90099` 对应产品提交 `460e330`。Apple Silicon 包 `REA-Markdown-0.48.0-macos-arm64.zip` 共 5,173,357 字节，SHA-256 为 `9f63f6152caaf723db49e88a85876c2b7c56bbd72c8dce36379fe3b90050e44a`。本机临时签名，未公证。公开 ZIP 和校验文件与[验收目录](VALIDATION.md)的 audit-2/ 原件逐字节一致。
 
 首轮修订包（产品提交 `dc03383`，第二轮受审 HEAD `6d3568f`）保留在 audit-1/，共 5,173,054 字节，SHA-256 为 `e6b34160b462f87815c9a71a111135f09f0fee5b4533dea88f07137e6153a9bc`。
 
@@ -61,6 +61,7 @@
 | 0.45.0 | 复杂选区与输入 | 本次审查与验收的源码 | [ZIP](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.45.0/REA-Markdown-0.45.0-macos-arm64.zip) · [SHA-256](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.45.0/REA-Markdown-0.45.0-macos-arm64.zip.sha256) |
 | 0.46.0 | 表格矩形编辑与代码围栏 | `afbd74f` | [ZIP](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.46.0/REA-Markdown-0.46.0-macos-arm64.zip) · [SHA-256](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.46.0/REA-Markdown-0.46.0-macos-arm64.zip.sha256) |
 | 0.47.0 | 结构化文稿 | 本次审查与验收的源码 | [ZIP](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.47.0/REA-Markdown-0.47.0-macos-arm64.zip) · [SHA-256](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.47.0/REA-Markdown-0.47.0-macos-arm64.zip.sha256) |
+| 0.48.0 | 文件与附件 | [`4b90099`](https://github.com/TheShyWR/REA-Typora-Project/commit/4b900997650e252a9e124e347e4c47e76c002bdf) | [ZIP](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.48.0/REA-Markdown-0.48.0-macos-arm64.zip) · [SHA-256](https://github.com/TheShyWR/REA-Typora-Project/releases/download/v0.48.0/REA-Markdown-0.48.0-macos-arm64.zip.sha256) |
 
 ## 源码对应关系
 
@@ -115,3 +116,4 @@
 | 0.45.0 | `996b512583ff78e9a0c5f00eb948630de6f503de0ee619a17a7cf2aee260c9e1` | `996b512583ff78e9a0c5f00eb948630de6f503de0ee619a17a7cf2aee260c9e1` |
 | 0.46.0 | `1c577e6e7249fa88d6e03919f517faaf8ca0cfec9a679438cb610045296a8dd8` | `1c577e6e7249fa88d6e03919f517faaf8ca0cfec9a679438cb610045296a8dd8` |
 | 0.47.0 | `da51161df6107e7b1fce4e771d9d695e5303d6098812ff7ce66639b674e593e2` | `da51161df6107e7b1fce4e771d9d695e5303d6098812ff7ce66639b674e593e2` |
+| 0.48.0 | `9f63f6152caaf723db49e88a85876c2b7c56bbd72c8dce36379fe3b90050e44a` | `9f63f6152caaf723db49e88a85876c2b7c56bbd72c8dce36379fe3b90050e44a` |

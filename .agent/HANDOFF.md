@@ -1,9 +1,7 @@
-# 最近交接 · 2026-12-27
+# 最近交接 · 2026-12-29
 
-**授权边界（持续有效）**　项目所有者本轮明确暂停 AGENTS.md 和发布文档的自动发布授权，直至再次明确授权。仅在 `feature/0.48-file-attachments` 开发、验证、本地打包、分阶段提交并推送此分支。仅更新已有 [PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 并停止，等待下一轮外部独立审计和所有者确认。禁止直接提交或推送 main、合并、创建或推送正式标签、运行 release:github 或 queue-release.py、推送 release-input、创建或发布 Release。不得把候选版记为已发布。
+**已发布**　[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 已合并，发布时 main 与正式标签 v0.48.0（50）均指向 `4b90099`。GitHub Actions 已成功，发布队列已清理。使用 audit-2 验收原包，未重新打包或签名。ZIP 和校验文件已回下载并逐字节比对。见[发布快照](history/0.48.0-baseline.md)和[验收入口](../docs/VALIDATION.md)。仓外回执在 `0.48.0-validation/audit-2/public/publication-receipt.json`。
 
-**现场**　main `7167c5b`，正式版仍为 [0.47.0（49）](history/0.47.0-baseline.md)。第二轮以 `6d3568f` 为基线，仅修订 P1 路径检查，0.48.0（50）未发布。原文与编码、附件安全、历史、撤销恢复及外部冲突均为 P0。
+**归档待外部审查**　从 `4b90099` 建立 `docs/0.48-release-sync`，以 `main` 为 PR 目标。范围仅含发布后文档、项目记忆和[归档流程](../docs/RELEASING.md)。标签内文档保留发布前候选状态。归档核对了发布记录、回执和验收件位置，未重跑产品回归、实机交互或依赖审计。
 
-**本地复验通过，待外部复审**　产品提交 `460e330`，后续仅更新说明。见 [DEC-015](DECISIONS.md) 及[验收记录](../docs/VALIDATION.md)。仓外 0.48.0-validation/audit-2/ 保留前后证据和[新包摘要](../docs/VERSIONS.md)，上级目录及 audit-1/ 同名包均为旧版。84 项专项修前 48 项未达标、修后全过，完整回归及新包实测通过。中断前合成草稿已恢复，拒绝前后分别比对了恢复窗口、后台标签和副本草稿。两项 P0 均复验。
-
-**接续**　先核对当前分支、工作区及原 PR 的 head。无其他未提交产品改动，等待复审反馈，禁止重复建 PR。复查原始路径与 URL 归约顺序，不向根外探查。最后一次检查后的并发和外部链接链条仍有限制。[GAP-001](MEMORY_GAPS.md) 产品预期未定。
+**接续与权限**　先核对分支、PR 状态及外部审查意见，等待所有者指令。本轮授权止于创建文档 PR，不得自行合并。0.48.0 单次发布授权已用完，后续自动发布仍暂停，未启动 0.49。附件移动与正文恢复仍分步提交，工作空间外引用及 [GAP-001](MEMORY_GAPS.md) 的单 BOM 产品预期仍需留意。
