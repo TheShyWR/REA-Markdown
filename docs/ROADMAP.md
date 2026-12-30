@@ -1,6 +1,6 @@
 # 剩余任务与开发批次
 
-2026-12-29，[0.48.0（50）文件与附件](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.48.0) 已正式发布并完成[回下载核验](VALIDATION.md)。本次授权已执行完毕，后续自动发布仍暂停，见[交接](../.agent/HANDOFF.md)。
+2026-12-29，[0.48.0（50）文件与附件](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.48.0) 已正式发布并完成[回下载核验](VALIDATION.md)。本次授权已执行完毕，后续自动发布仍暂停，见[交接](../.agent/HANDOFF.md)。
 
 ## 目标和口径
 
@@ -34,7 +34,7 @@
 
 ## 0.48 交付与后续接续
 
-1. [PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 已合并到 main，发布基线为 `4b90099`。已验证越根返回、根内目录链接与 URL 归约顺序，以及其他窗口、草稿和副本中的间接依赖。仍需注意[位置提交与建立日志之间的中断风险](FILE_OPERATIONS.md)。
+1. [PR #3](https://github.com/TheShyWR/REA-Markdown/pull/3) 已合并到 main，发布基线为 `4b90099`。已验证越根返回、根内目录链接与 URL 归约顺序，以及其他窗口、草稿和副本中的间接依赖。仍需注意[位置提交与建立日志之间的中断风险](FILE_OPERATIONS.md)。
 2. [GAP-001](../.agent/MEMORY_GAPS.md) 的界面行为已有实测，单 BOM 产品预期仍待确认。
 3. 后续批次尚未启动。原计划优先评估混合行尾替换、保存恢复和转换预设，具体范围等待所有者指令。
 

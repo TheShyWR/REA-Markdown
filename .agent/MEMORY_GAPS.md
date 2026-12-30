@@ -22,7 +22,7 @@
 
 ## GAP-003 · 待补证 · 编辑核心与原生壳的初始取舍
 
-2026-10-23 仓外早期状态记录提及 Electron 草案，稍后的评估建议保留 AppKit 与 WKWebView、继续验证 Milkdown。最早可核的 [0.5 工程](https://github.com/TheShyWR/REA-Typora-Project/tree/69a5b670b35e2a23cad6b0ac1d02e9224bc6049b) 已是原生壳。材料能说明方案演变，无法确定切换的唯一原因、正式否决过程或长期禁止替换框架。需查同期选型记录或由项目所有者确认，未列为强制禁令。
+2026-10-23 仓外早期状态记录提及 Electron 草案，稍后的评估建议保留 AppKit 与 WKWebView、继续验证 Milkdown。最早可核的 [0.5 工程](https://github.com/TheShyWR/REA-Markdown/tree/69a5b670b35e2a23cad6b0ac1d02e9224bc6049b) 已是原生壳。材料能说明方案演变，无法确定切换的唯一原因、正式否决过程或长期禁止替换框架。需查同期选型记录或由项目所有者确认，未列为强制禁令。
 
 ## GAP-004 · 待补证 · 临时测试缺失
 
