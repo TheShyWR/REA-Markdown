@@ -7,10 +7,10 @@
 <p align="center">为 macOS 设计的 Markdown 编辑器，支持即时排版与源码编辑</p>
 
 <p align="center">
-  <a href="https://github.com/TheShyWR/REA-Typora-Project/releases/latest"><strong>下载 macOS 版</strong></a> ·
+  <a href="https://github.com/TheShyWR/REA-Markdown/releases/latest"><strong>下载 macOS 版</strong></a> ·
   <a href="CHANGELOG.md">更新日志</a> ·
   <a href="docs/ROADMAP.md">开发计划</a> ·
-  <a href="https://github.com/TheShyWR/REA-Typora-Project/issues">反馈问题</a>
+  <a href="https://github.com/TheShyWR/REA-Markdown/issues">反馈问题</a>
 </p>
 
 打开本地 `.md` 文件，边写边看排版。需要调整 Markdown 标记时，按 <kbd>⌘</kbd> + <kbd>/</kbd> 切换到源码。打开整个文件夹，还可以在侧栏浏览文档、跨文件搜索和替换。
@@ -19,7 +19,7 @@
 
 当前提供 **Apple Silicon（arm64）** 安装包，构建目标为 **macOS 13 或更高版本**。Intel Mac 尚未验证。
 
-1. 从 [GitHub Releases](https://github.com/TheShyWR/REA-Typora-Project/releases/latest) 下载以 `macos-arm64.zip` 结尾的安装包。各版本的 SHA-256 校验值见[版本索引](docs/VERSIONS.md)。
+1. 从 [GitHub Releases](https://github.com/TheShyWR/REA-Markdown/releases/latest) 下载以 `macos-arm64.zip` 结尾的安装包。各版本的 SHA-256 校验值见[版本索引](docs/VERSIONS.md)。
 2. 解压后，将 `REA Markdown.app` 拖入“应用程序”文件夹。运行应用无需安装 Node.js。
 
 > 安装包采用本机临时签名（ad hoc），尚无 Developer ID 签名和 Apple 公证。首次打开时，macOS 可能会拦截。
@@ -42,8 +42,8 @@
 需要 macOS、Xcode 或包含 macOS SDK 的命令行工具，以及 Node.js 22.12 或更高版本。
 
 ```sh
-git clone https://github.com/TheShyWR/REA-Typora-Project.git
-cd REA-Typora-Project
+git clone https://github.com/TheShyWR/REA-Markdown.git
+cd REA-Markdown
 npm ci
 npm start
 ```
@@ -57,7 +57,7 @@ npm start
 
 [原生应用](native/) 使用 Swift、AppKit 和 WKWebView，[编辑器](src/) 基于 Milkdown 和 ProseMirror，前端由 Vite 构建。开始修改前可查阅[项目约定](AGENTS.md)和[验证说明](docs/VALIDATION.md)。回归测试目前保存在仓库外，暂未提供 `npm test`。
 
-遇到问题时，欢迎在 [Issues](https://github.com/TheShyWR/REA-Typora-Project/issues) 中附上应用版本、macOS 版本、复现步骤和去除隐私信息的最小 Markdown 示例。
+遇到问题时，欢迎在 [Issues](https://github.com/TheShyWR/REA-Markdown/issues) 中附上应用版本、macOS 版本、复现步骤和去除隐私信息的最小 Markdown 示例。
 
 ## 许可与来源
 

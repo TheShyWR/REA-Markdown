@@ -48,9 +48,9 @@ node --test 0.24.0-validation/markers.test.mjs 0.24.0-validation/mode-selection.
 
 ## 0.48.0（50）正式发布核验（2026-12-29）
 
-所有者确认三轮独立审计通过，单次授权发布。[PR #3](https://github.com/TheShyWR/REA-Typora-Project/pull/3) 合并提交 `4b90099` 的文件树与受审 HEAD `5903695` 相同。发布前确认无重复发布任务，复查 audit-2 的原 ZIP、校验文件、版本、严格签名及 67 个解压文件。未重新打包、签名或重跑产品测试。
+所有者确认三轮独立审计通过，单次授权发布。[PR #3](https://github.com/TheShyWR/REA-Markdown/pull/3) 合并提交 `4b90099` 的文件树与受审 HEAD `5903695` 相同。发布前确认无重复发布任务，复查 audit-2 的原 ZIP、校验文件、版本、严格签名及 67 个解压文件。未重新打包、签名或重跑产品测试。
 
-[Actions](https://github.com/TheShyWR/REA-Typora-Project/actions/runs/52515318040) 成功发布并清理队列。[正式 Release](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.48.0) 的 ZIP 直链下载超时后，按附件 ID 重试成功。ZIP 与校验文件均通过 `cmp` 和 SHA-256 核验。原件、队列及公开下载字节一致，摘要见[版本索引](VERSIONS.md)。证据在 `audit-2/public/` 的 publication-receipt.json、queue.log、remote-refs.txt、workflow.json、release.json 和 verify.log。设置上文目录变量后，可用以下命令复核留存件。
+[Actions](https://github.com/TheShyWR/REA-Markdown/actions/runs/52515318040) 成功发布并清理队列。[正式 Release](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.48.0) 的 ZIP 直链下载超时后，按附件 ID 重试成功。ZIP 与校验文件均通过 `cmp` 和 SHA-256 核验。原件、队列及公开下载字节一致，摘要见[版本索引](VERSIONS.md)。证据在 `audit-2/public/` 的 publication-receipt.json、queue.log、remote-refs.txt、workflow.json、release.json 和 verify.log。设置上文目录变量后，可用以下命令复核留存件。
 
 ```sh
 (cd "$revision/public" && shasum -a 256 -c REA-Markdown-0.48.0-macos-arm64.zip.sha256)
@@ -121,7 +121,7 @@ PR #3 审计基线 `8489f88`。产品修订为 `3ce4e61` 和 `dc03383`，对应[
 
 证据在 `outputs/0.46.0-validation/`，详见 `ui-tested.txt`、`check-final.py`、`native.log` 和 `regress-final.log`。
 
-- **发布与交接。** [GitHub Actions](https://github.com/TheShyWR/REA-Typora-Project/actions/runs/50619194120) 对应上传队列提交 `3c42c02`，其父提交 `afbd74f` 是 [v0.46.0 正式版](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.46.0)的源码。2026-12-21 复查仍为最新正式版，远端队列为空。通过公开资产接口再次下载 ZIP（5,081,693 字节）与 SHA-256 文件（102 字节），两个文件都与首次下载的副本和本地验收件逐字节一致。原回执在 `public/publication-receipt.json`，本次复核记录在 `handoff-20261221-D3b6wzNP/` 的 `verify.log`、`remote-refs.txt`、`workflow.json` 和 `latest.json`。摘要见[版本索引](VERSIONS.md)。
+- **发布与交接。** [GitHub Actions](https://github.com/TheShyWR/REA-Markdown/actions/runs/50619194120) 对应上传队列提交 `3c42c02`，其父提交 `afbd74f` 是 [v0.46.0 正式版](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.46.0)的源码。2026-12-21 复查仍为最新正式版，远端队列为空。通过公开资产接口再次下载 ZIP（5,081,693 字节）与 SHA-256 文件（102 字节），两个文件都与首次下载的副本和本地验收件逐字节一致。原回执在 `public/publication-receipt.json`，本次复核记录在 `handoff-20261221-D3b6wzNP/` 的 `verify.log`、`remote-refs.txt`、`workflow.json` 和 `latest.json`。摘要见[版本索引](VERSIONS.md)。
 - **原版对照。** 本机 Typora 1.9.4 / 7260，关闭信息窗后核实独立样稿。单格粘贴制表文本仍在一格，⇧回车写入 `<br />`，回车选中下一行同列，末格 Tab 新增行。实测列对齐、表格源码菜单、代码选区缩进和撤销。原版拖选调用未取得窗口，未将原版矩形粘贴列为实测通过，见 `typora.txt`。
 - **复现及修复。** 见 `baseline.log`、`probe1.log`、`b33-first.log`、`front-pdh5RhUp`、`shortcut-before.log` 及 `first-package/`。修复回车跳到表外、末格 Tab 不新增行、单格换行丢失、围栏配置被覆盖和反向拖选被延迟选择覆盖。首包实机发现 CodeMirror 抢占 ⌘/ 产生行注释，补回归后重新构建与打包。
 - **自动回归。** JS 195/195，十五组实际前端与桥接替身及组合输入专项通过，见 `regression-QCg7WnkE/`。覆盖反向拖选、Shift 点击、跨模式恢复、单值填充、矩形尺寸拒绝、带引号 TSV、表格边缘扩展、非法标签、过期粘贴、源码改写与围栏冲突。另以 `fence-compat.mjs` 复测原有公式与 Mermaid 预览和保存。原生文件、恢复、历史、附件、冲突、偏好和链接回归通过。
@@ -372,7 +372,7 @@ Computer Use 实机证据：
 - 跨文件预览明确列出 2 个文件/2 处，确认后两个磁盘文件更新。历史载入时当前磁盘仍保持新版本，显式保存后仅所选文档恢复。
 - 当前文档废纸篓取消不改字节；确认后文档移走而附件保留；整个独立目录移到废纸篓。通过 Finder“放回原处”恢复两项，原文与目录标记内容一致。
 - 最终 ZIP 解压路径的 0.26.0 (26) 再做带可见蓝色图片的文档移动，原附件保留、目标图片字节一致、移动后历史面板可读。编辑 final-pass、保存、撤销回原字节、重做、正常退出重启重开均通过；最终画面和 AX 状态已保存。
-- ZIP 完整性、SHA-256、严格 ad-hoc 签名、版本、最终解压 app 与构建目录一致通过。验收时仅本地交付，2026-11-29 已在 GitHub [补发 0.26.0](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.26.0)。
+- ZIP 完整性、SHA-256、严格 ad-hoc 签名、版本、最终解压 app 与构建目录一致通过。验收时仅本地交付，2026-11-29 已在 GitHub [补发 0.26.0](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.26.0)。
 - 本轮 npm audit：5 项低危，0 项中危/高危/严重。修复建议包含 Milkdown 降到 7.5.9 或 Mermaid 升至 12.3.0，均标记跨版本变更；本批未强制更换编辑内核和图表基准，保留告警。
 
 问题与修复记录：
@@ -404,7 +404,7 @@ Computer Use 实机证据：
 
 测试与全部样例位于仓库外 `Documents/Codex/2026-10-23/bang-q-w/outputs/0.25.0-validation/`。权限排查中确认 macOS 27.2 对应“设备控制和数据访问”；随后找到了新版 `node_repl + @oai/sky` Computer Use 入口，不需要切换模型。REA、系统菜单操作、Computer Use 与浏览器自动化证据分开记录。
 
-未覆盖/差异：真实 IME 本版未新增；原版脚注编号/编辑外观、完整 TOC 标记显隐、全部 Mermaid 图型与 LaTeX 宏、复杂表格拖动粘贴、引用式链接的富文本保真、元数据配置语义、多页超大图表和所有旧 macOS 版本继续开放。最终依赖审计为 5 项低危，0 项中危/高危/严重项，未因升级图表依赖而变更 Milkdown 固定版本。验收时仅本地交付，2026-11-29 已在 GitHub [补发 0.25.0](https://github.com/TheShyWR/REA-Typora-Project/releases/tag/v0.25.0)。
+未覆盖/差异：真实 IME 本版未新增；原版脚注编号/编辑外观、完整 TOC 标记显隐、全部 Mermaid 图型与 LaTeX 宏、复杂表格拖动粘贴、引用式链接的富文本保真、元数据配置语义、多页超大图表和所有旧 macOS 版本继续开放。最终依赖审计为 5 项低危，0 项中危/高危/严重项，未因升级图表依赖而变更 Milkdown 固定版本。验收时仅本地交付，2026-11-29 已在 GitHub [补发 0.25.0](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.25.0)。
 
 
 ## 0.24.0 核心编辑批次（2026-11-15）
