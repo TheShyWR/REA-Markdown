@@ -218,7 +218,7 @@ extension EditorWindow {
                 source.path + "\n→ " + target.path + "\n" + repairs.changedPaths.joined(separator:"\n"))
             return nil
         }
-        store.baseline = updated
+        try store.adoptRewrittenBytes(updated)
         images.setDocument(doc); updateWatches(force:true)
         var result = payload(store.savedText)
         result["operationStatus"] = (move ? "附件已移动" : "已重新关联") + "，已更新 \(repairs.changedPaths.count) 份文稿中的 \(repairs.count) 处引用"

@@ -62,7 +62,7 @@ struct DocumentRename {
                 throw ImageAssets.failure("改名后文稿发生变化，未开始引用更新。")
             }
             _ = try repairs.apply(recoveryDirectory:recovery,checkTarget:checkTarget)
-            if let updated = repairs.expectedBytes(at:target) { store.baseline = updated }
+            if let updated = repairs.expectedBytes(at:target) { try store.adoptRewrittenBytes(updated) }
             return (renamed,nil)
         } catch {
             let report = "已重命名，文件仍在新位置：\n" + original.path + "\n→ " + renamed.path +

@@ -1089,7 +1089,7 @@ async function saveDocument(saveAs) {
   const snapshot = raw;
   const plan = saveAs || (!currentPath && imageToken) ? imageTransferPlan(snapshot, text => crepe.editor.action(ctx => ctx.get(remarkCtx).parse(text))) : { sources: [], issue: '' };
   const result = await api.save(snapshot, saveAs, plan);
-  if (!result) return false;
+  if (!result) { $('status').textContent = '已取消保存'; return false; }
   documentRevision++; currentPath = result.path; $('external-change').hidden = true;
   name = result.name; saved = snapshot; imageToken = result.imageToken; fileTree.setActive(result.path);
   document.querySelectorAll('#editor img[data-rea-src]').forEach(img => { img.src = imageURL(img.dataset.reaSrc, imageToken); });

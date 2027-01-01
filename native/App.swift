@@ -596,7 +596,7 @@ final class EditorWindow: NSObject, WKScriptMessageHandler, NSWindowDelegate, WK
         }
         do {
             _ = try repairs.apply(recoveryDirectory:store.recoveryDirectory,checkTarget:check)
-            if let current, let bytes = repairs.expectedBytes(at:current.resolvingSymlinksInPath().standardizedFileURL) { store.baseline = bytes }
+            if let current, let bytes = repairs.expectedBytes(at:current.resolvingSymlinksInPath().standardizedFileURL) { try store.adoptRewrittenBytes(bytes) }
             status += "；已更新 \(repairs.count) 处引用"
         } catch {
             status += "\n引用更新未完成。目录现位于 " + target.path +
@@ -825,7 +825,7 @@ final class EditorWindow: NSObject, WKScriptMessageHandler, NSWindowDelegate, WK
                 reply(id)
             case "save":
                 guard let text = args.first as? String, args.count == 3, let saveAs = args[1] as? Bool, let plan = args[2] as? [String:Any], let sources = plan["sources"] as? [String], let issue = plan["issue"] as? String else { reply(id,error:"无效保存请求"); return }
-                let origin = store.imageBase
+                let origin = store.imageBase, token = images.token
                 var url = current, copyImages = false
                 if url == nil || saveAs {
                     let panel = NSSavePanel(); panel.allowedFileTypes = ["md"]; panel.nameFieldStringValue = store.displayName
@@ -838,18 +838,36 @@ final class EditorWindow: NSObject, WKScriptMessageHandler, NSWindowDelegate, WK
                     url = panel.url; copyImages = origin != nil && copy.state == .on
                 }
                 guard let url else { reply(id); return }
-                try owner.checkTarget(url,except:self)
+                func checkWindow() throws {
+                    guard ready, images.token == token else { throw ImageAssets.failure("文档已切换，请重新保存。") }
+                    try owner.checkTarget(url,except:self)
+                }
+                try checkWindow()
+                let selected = try SaveTarget(url)
+                if current == nil || saveAs {
+                    if store.duplicate != nil && selected.previous != nil { throw ImageAssets.failure("副本只能使用新文件名。") }
+                    // NSSavePanel returns a URL, not the state the user agreed to replace.
+                    let confirm = NSAlert()
+                    confirm.messageText = selected.previous == nil ? "确认在此新建文档？" : "确认覆盖此文件的当前版本？"
+                    confirm.informativeText = url.path + "\n若目标再次变化将停止保存或保留双方供核对。"
+                    confirm.addButton(withTitle:"取消")
+                    confirm.addButton(withTitle:selected.previous == nil ? "新建" : "覆盖")
+                    guard confirm.runModal() == .alertSecondButtonReturn else { reply(id); return }
+                    try checkWindow()
+                    try selected.verify()
+                }
                 let changedDirectory = origin.map { $0.deletingLastPathComponent().resolvingSymlinksInPath() != url.deletingLastPathComponent().resolvingSymlinksInPath() } ?? false
                 let status: String
                 if copyImages && changedDirectory, let origin {
                     guard issue.isEmpty else { throw ImageAssets.failure(issue) }
-                    status = try ImageTransfer(from:origin,to:url,sources:sources).save(text,store:store)
+                    status = try ImageTransfer(from:origin,to:url,sources:sources).save(text,store:store,confirmed:selected,beforeCommit:checkWindow)
                 } else {
-                    status = try store.save(text,to:url) ?? (changedDirectory && (!sources.isEmpty || !issue.isEmpty) ? "已另存文档，未复制图片，请核对相对链接" : "已保存")
+                    status = try store.save(text,to:url,confirmed:selected,beforeCommit:checkWindow) ?? (changedDirectory && (!sources.isEmpty || !issue.isEmpty) ? "已另存文档，未复制图片，请核对相对链接" : "已保存")
                 }
                 remember(url)
                 if images.document != current { images.setDocument(current) }
                 updateWatches(force:true); dirty = false; window.isDocumentEdited = false; window.title = url.lastPathComponent
+                if status.hasPrefix("文档已保存，但") { showMoveReport("保存后需核对",status) }
                 var result = payload(text); result["saveStatus"] = status; reply(id,result)
             case "importImages":
                 guard current != nil else { throw ImageAssets.failure("请先保存文档，再插入图片。") }
@@ -1155,6 +1173,9 @@ final class EditorWindow: NSObject, WKScriptMessageHandler, NSWindowDelegate, WK
                 operation.runModal(for:window,delegate:self,didRun:#selector(printFinished(_:success:contextInfo:)),contextInfo:nil)
             default: reply(id,error:"未知操作")
             }
+        } catch let conflict as PublishedConflict {
+            showMoveReport("保存冲突，请保留双方",conflict.report)
+            reply(id,error:conflict.report)
         } catch { reply(id,error:error.localizedDescription) }
     }
 }

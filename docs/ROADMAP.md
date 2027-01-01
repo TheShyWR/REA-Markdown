@@ -2,6 +2,8 @@
 
 2026-12-29，[0.48.0（50）文件与附件](https://github.com/TheShyWR/REA-Markdown/releases/tag/v0.48.0) 已正式发布并完成[回下载核验](VALIDATION.md)。本次授权已执行完毕，后续自动发布仍暂停，见[交接](../.agent/HANDOFF.md)。
 
+**本地待审**　0.48.1 第一阶段仅处理普通保存、首次保存和另存为的并发覆盖。见[本地验证](VALIDATION.md)和[恢复边界](FILE_OPERATIONS.md)。等待独立复核，未开始下一批。
+
 ## 目标和口径
 
 基准为本机 macOS Typora 1.9.4 / 7260，不包含多平台或购买授权系统。沿用八项权重，现役评分与估计区间只在 [PROGRESS.md](PROGRESS.md) 维护；完成度不是工时百分比。历版交付和实测范围见 [变更记录](../CHANGELOG.md)及[验收记录](VALIDATION.md)。

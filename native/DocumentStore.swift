@@ -8,6 +8,76 @@ struct DuplicateOrigin: Codable {
     var importedFrom: String?
 }
 
+struct SaveIdentity: Codable, Equatable {
+    let device: dev_t
+    let inode: ino_t
+    let created: Int
+    let nanos: Int
+    init(_ info: stat) {
+        device = info.st_dev; inode = info.st_ino
+        created = info.st_birthtimespec.tv_sec; nanos = info.st_birthtimespec.tv_nsec
+    }
+}
+
+struct DiskVersion: Equatable {
+    let identity: SaveIdentity
+    let bytes: Data
+
+    static func read(_ url: URL, followLink: Bool = false) throws -> DiskVersion {
+        let fd = Darwin.open(url.path,O_RDONLY | O_NONBLOCK | O_CLOEXEC | (followLink ? 0 : O_NOFOLLOW))
+        guard fd >= 0 else { throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
+        let handle = FileHandle(fileDescriptor:fd,closeOnDealloc:true)
+        defer { try? handle.close() }
+        var info = stat()
+        guard fstat(fd,&info) == 0, info.st_mode & S_IFMT == S_IFREG else { throw POSIXError(.EINVAL) }
+        let bytes = try handle.readToEnd() ?? Data()
+        var now = stat()
+        guard fstatat(AT_FDCWD,url.path,&now,followLink ? 0 : AT_SYMLINK_NOFOLLOW) == 0, SaveIdentity(info) == SaveIdentity(now),
+              now.st_size == bytes.count, info.st_size == now.st_size,
+              info.st_mtimespec.tv_sec == now.st_mtimespec.tv_sec,
+              info.st_mtimespec.tv_nsec == now.st_mtimespec.tv_nsec else { throw POSIXError(.EBUSY) }
+        return DiskVersion(identity:SaveIdentity(info),bytes:bytes)
+    }
+}
+
+/// Capture the selection before confirmation or image preparation. Absence never grants overwrite.
+struct SaveTarget {
+    let url: URL
+    let parent: SaveIdentity
+    let previous: DiskVersion?
+
+    init(_ url: URL) throws {
+        self.url = url
+        var info = stat()
+        guard stat(url.deletingLastPathComponent().path,&info) == 0, info.st_mode & S_IFMT == S_IFDIR else {
+            throw ImageAssets.failure("无法核对保存目录：" + url.path)
+        }
+        parent = SaveIdentity(info)
+        if lstat(url.path,&info) == 0 {
+            guard info.st_mode & S_IFMT == S_IFREG, access(url.path,W_OK) == 0 else {
+                throw ImageAssets.failure("目标只读或不是普通文件，请另存为：" + url.path)
+            }
+            previous = try DiskVersion.read(url)
+        } else {
+            guard errno == ENOENT else { throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
+            previous = nil
+        }
+    }
+
+    func verify() throws {
+        let latest = try SaveTarget(url)
+        guard latest.parent == parent, latest.previous == previous else {
+            throw ImageAssets.failure("保存期间目标或目录已变化，未覆盖，请核对后另存为：" + url.path)
+        }
+    }
+}
+
+/// Publication happened. Neither the exchanged file nor its attachments may be rolled back.
+struct PublishedConflict: LocalizedError {
+    let report: String
+    var errorDescription: String? { report }
+}
+
 struct RecoveryDraft: Codable {
     let path: String?
     let baseline: Data?
@@ -15,6 +85,7 @@ struct RecoveryDraft: Codable {
     let ownerPID: Int32
     let updated: Date
     var duplicate: DuplicateOrigin?
+    var identity: SaveIdentity?
 }
 
 /// Disk state is independent of the web editor; the baseline is exact saved bytes.
@@ -22,6 +93,7 @@ final class DocumentStore {
     private(set) var damagedDrafts: [URL] = []
     private(set) var historyWarning: String?
     var current: URL?
+    private(set) var identity: SaveIdentity?
     var baseline: Data?
     private(set) var duplicate: DuplicateOrigin?
     var imageBase: URL? { current ?? duplicate?.path.map { URL(fileURLWithPath:$0) } }
@@ -48,13 +120,19 @@ final class DocumentStore {
     }
     var savedText: String { (try? baseline.map(Self.decode)) ?? "" }
     func open(_ url: URL) throws -> String {
-        let bytes = try Data(contentsOf: url)
-        let text = try Self.decode(bytes)
+        let version = try DiskVersion.read(url,followLink:true)
+        let text = try Self.decode(version.bytes)
         try clearRecovery()
-        current = url; baseline = bytes; duplicate = nil
+        current = url; baseline = version.bytes; identity = version.identity; duplicate = nil
         return text
     }
-    func new() throws { try clearRecovery(); current = nil; baseline = nil; duplicate = nil }
+    func adoptRewrittenBytes(_ bytes: Data) throws {
+        guard let current, let disk = try? DiskVersion.read(current), disk.bytes == bytes else {
+            throw Self.fileError("引用更新后的文稿已变化，请核对磁盘内容。")
+        }
+        baseline = bytes; identity = disk.identity
+    }
+    func new() throws { try clearRecovery(); current = nil; baseline = nil; identity = nil; duplicate = nil }
     func startDuplicate(of source: DocumentStore, text: String) throws {
         duplicate = source.duplicate ?? DuplicateOrigin(path:source.current?.path,hasBOM:source.baseline?.starts(with:[0xef,0xbb,0xbf]) == true)
         try checkpoint(text)
@@ -65,7 +143,7 @@ final class DocumentStore {
     }
     func checkpoint(_ text: String) throws {
         try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
-        let draft = RecoveryDraft(path: current?.path, baseline: baseline, text: text, ownerPID: getpid(), updated: Date(), duplicate:duplicate)
+        let draft = RecoveryDraft(path: current?.path, baseline: baseline, text: text, ownerPID: getpid(), updated: Date(), duplicate:duplicate, identity:identity)
         try JSONEncoder().encode(draft).write(to: recoveryFile, options: .atomic)
     }
     func clearRecovery() throws {
@@ -86,17 +164,17 @@ final class DocumentStore {
     }
     func restore(_ draft: RecoveryDraft, from url: URL) throws {
         // Commit a new copy before touching the previous session's draft.
-        let copy = RecoveryDraft(path: draft.path, baseline: draft.baseline, text: draft.text, ownerPID: getpid(), updated: Date(), duplicate:draft.duplicate)
+        let copy = RecoveryDraft(path: draft.path, baseline: draft.baseline, text: draft.text, ownerPID: getpid(), updated: Date(), duplicate:draft.duplicate, identity:draft.identity)
         try FileManager.default.createDirectory(at: recoveryDirectory, withIntermediateDirectories: true)
         try JSONEncoder().encode(copy).write(to: recoveryFile, options: .atomic)
-        current = draft.path.map { URL(fileURLWithPath: $0) }; baseline = draft.baseline; duplicate = draft.duplicate
+        current = draft.path.map { URL(fileURLWithPath: $0) }; baseline = draft.baseline; identity = draft.identity; duplicate = draft.duplicate
         try? FileManager.default.removeItem(at: url)
     }
     func externalState() -> String {
         guard let current, let baseline else { return "unchanged" }
         guard FileManager.default.fileExists(atPath:current.path) else { return "missing" }
-        guard let bytes = try? Data(contentsOf:current) else { return "unreadable" }
-        return bytes == baseline ? "unchanged" : "modified"
+        guard let disk = try? DiskVersion.read(current) else { return "unreadable" }
+        return disk.identity == identity && disk.bytes == baseline ? "unchanged" : "modified"
     }
     func renameDestination(_ name: String) throws -> URL {
         guard let current, baseline != nil else { throw Self.fileError("请先保存文档。") }
@@ -167,28 +245,123 @@ final class DocumentStore {
             guard renameatx_np(AT_FDCWD,temporary.path,AT_FDCWD,url.path,UInt32(RENAME_EXCL)) == 0 else { throw Self.fileError("目标已存在或无法创建，未覆盖目标。") }
         } else { try bytes.write(to: url, options: .atomic) }
     }
-    @discardableResult
-    func save(_ text: String, to url: URL, exclusive: Bool = false) throws -> String? {
-        if let current, Self.sameFile(url,current) {
-            guard let baseline, (try? Data(contentsOf: url)) == baseline else {
-                throw NSError(domain: "DocumentStore", code: 2, userInfo: [NSLocalizedDescriptionKey: "文件已被其他程序修改或删除，请另存为以保留两个版本。"])
-            }
+
+    private var saveChecks: URL { recoveryDirectory.deletingLastPathComponent().appendingPathComponent("SaveChecks") }
+
+    func pendingSaveReports() throws -> [String] {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath:saveChecks.path) else { return [] }
+        return try fm.contentsOfDirectory(at:saveChecks,includingPropertiesForKeys:nil).map { dir in
+            let note = dir.appendingPathComponent("paths.txt")
+            return (try? String(contentsOf:note,encoding:.utf8)) ?? "请核对保存记录：" + dir.path
         }
-        // An unsaved duplicate has no disk baseline and can only create a new file.
+    }
+
+    @discardableResult
+    func save(_ text: String, to url: URL, exclusive: Bool = false, confirmed: SaveTarget? = nil,
+              attachments: [URL] = [], beforeCommit: () throws -> Void = {}) throws -> String? {
         if duplicate != nil, let imageBase, Self.sameFile(url,imageBase) {
             throw Self.fileError("副本不能写回原文档路径，请选择新文件名。")
         }
-        let exclusive = exclusive || duplicate != nil
-        let bytes = try Self.saveBytes(text, baseline:duplicate?.hasBOM == true ? Data([0xef,0xbb,0xbf]) : baseline)
-        if !exclusive && FileManager.default.fileExists(atPath:url.path) {
-            let old = try Data(contentsOf:url)
-            if old != bytes { try recordVersion(old,for:url) }
+        let target = try confirmed ?? SaveTarget(url)
+        guard target.url.path == url.path else { throw Self.fileError("保存路径与确认的目标不符。") }
+        if let current, Self.sameFile(url,current) {
+            guard let old = target.previous, old.identity == identity, old.bytes == baseline else {
+                throw Self.fileError("文件已被其他程序修改、替换或删除，请另存为以保留两个版本。")
+            }
+        } else if confirmed == nil, target.previous != nil {
+            throw Self.fileError("目标已存在，未经确认不会覆盖：" + url.path)
         }
-        try Self.write(bytes,to:url,exclusive:exclusive)
-        current = url; baseline = bytes; duplicate = nil
-        // Once disk commit succeeds, cleanup failure must not roll back its image files.
-        do { try clearRecovery(); return nil }
-        catch { return "文档已保存，但旧恢复草稿清理失败：" + error.localizedDescription }
+        if target.previous != nil && (exclusive || duplicate != nil) {
+            throw Self.fileError("目标已存在，请使用新文件名。")
+        }
+        let bytes = try Self.saveBytes(text, baseline:duplicate?.hasBOM == true ? Data([0xef,0xbb,0xbf]) : baseline)
+        try target.verify()
+        if let old = target.previous, old.bytes != bytes { try recordVersion(old.bytes,for:url) }
+        let retained = attachments.isEmpty ? "" : "\n以下附件未回滚，请与目标正文一起核对：\n" + attachments.map(\.path).joined(separator:"\n")
+        let (written,warning) = try publish(bytes,to:target,retained:retained,beforeCommit:beforeCommit)
+        current = url; baseline = bytes; identity = written; duplicate = nil
+        var warnings = [warning].compactMap { $0 }
+        do { try clearRecovery() }
+        catch { warnings.append("旧恢复草稿未清理，请核对后丢弃：" + recoveryFile.path) }
+        guard !warnings.isEmpty else { return nil }
+        return "文档已保存，但请核对：" + url.path + "\n" + warnings.joined(separator:"\n") + (warning == nil ? retained : "")
+    }
+
+    private func publish(_ bytes: Data, to target: SaveTarget, retained: String, beforeCommit: () throws -> Void) throws -> (SaveIdentity,String?) {
+        let url = target.url, id = UUID().uuidString
+        let folder = url.deletingLastPathComponent().appendingPathComponent(".rea-save-" + id)
+        let slot = folder.appendingPathComponent("exchange")
+        let record = saveChecks.appendingPathComponent(id)
+        let note = record.appendingPathComponent("paths.txt")
+        let edit = record.appendingPathComponent("edited.md")
+        let report = "目标：" + url.path + "\n编辑稿：" + edit.path + "\n交换文件（可能是外部版本或提交前的编辑稿）：" + slot.path +
+            "\n请先复制上述仍存在的文件到安全位置，逐份核对并另存合并结果。确认后可移走此记录目录：" + record.path + retained
+        let parent = Darwin.open(url.deletingLastPathComponent().path,O_RDONLY | O_DIRECTORY | O_CLOEXEC)
+        guard parent >= 0 else { throw POSIXError(POSIXErrorCode(rawValue:errno) ?? .EIO) }
+        defer { close(parent) }
+        var info = stat()
+        guard fstat(parent,&info) == 0, SaveIdentity(info) == target.parent,
+              mkdirat(parent,folder.lastPathComponent,0o700) == 0 else { throw Self.fileError("保存目录变化或不可写：" + folder.path) }
+        let staging = openat(parent,folder.lastPathComponent,O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        guard staging >= 0 else { throw Self.fileError("无法打开暂存目录：" + folder.path) }
+        defer { close(staging) }
+        let fd = openat(staging,"exchange",O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC,0o600)
+        guard fd >= 0 else { throw Self.fileError("无法建立暂存文件：" + slot.path) }
+        let handle = FileHandle(fileDescriptor:fd,closeOnDealloc:true)
+        defer { try? handle.close() }
+        var published = false, recorded = false
+        func cleanup() -> Bool {
+            if unlinkat(parent,folder.lastPathComponent,AT_REMOVEDIR) != 0 { return false }
+            guard recorded else { return true }
+            if unlink(edit.path) != 0 && errno != ENOENT { return false }
+            if unlink(note.path) != 0 && errno != ENOENT { return false }
+            return rmdir(record.path) == 0 || errno == ENOENT
+        }
+        defer {
+            if !published {
+                var owned = stat(), actual = stat()
+                if fstat(fd,&owned) == 0, fstatat(staging,"exchange",&actual,AT_SYMLINK_NOFOLLOW) == 0,
+                   SaveIdentity(owned) == SaveIdentity(actual) {
+                    unlinkat(staging,"exchange",0)
+                }
+                _ = cleanup()
+            }
+        }
+        try handle.write(contentsOf:bytes)
+        if let old = target.previous {
+            let source = openat(parent,url.lastPathComponent,O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
+            guard source >= 0 else { throw Self.fileError("目标已变化或无法读取，请另存为。") }
+            defer { close(source) }
+            guard fstat(source,&info) == 0, SaveIdentity(info) == old.identity,
+                  fcopyfile(source,fd,nil,copyfile_flags_t(COPYFILE_METADATA)) == 0 else {
+                throw Self.fileError("目标已变化或无法保留原文件属性，请另存为。")
+            }
+        }
+        guard fstat(fd,&info) == 0 else { throw POSIXError(.EIO) }
+        let written = DiskVersion(identity:SaveIdentity(info),bytes:bytes)
+        try FileManager.default.createDirectory(at:saveChecks,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+        guard mkdir(record.path,0o700) == 0 else { throw Self.fileError("无法建立保存记录：" + record.path) }
+        recorded = true
+        try Data(report.utf8).write(to:note,options:.withoutOverwriting)
+        try bytes.write(to:edit,options:.withoutOverwriting)
+        guard try DiskVersion.read(slot) == written else { throw Self.fileError("暂存内容已变化，未保存。") }
+        try beforeCommit()
+        try target.verify()
+        // A checked rename alone could discard a late writer. SWAP keeps the actual displaced inode.
+        let flags = target.previous == nil ? RENAME_EXCL : RENAME_SWAP
+        guard renameatx_np(staging,"exchange",parent,url.lastPathComponent,UInt32(flags)) == 0 else {
+            throw Self.fileError("目标已变化或磁盘不支持安全提交，未覆盖，请另存为：" + url.path)
+        }
+        published = true
+        guard target.previous == nil || (try? DiskVersion.read(slot)) == target.previous,
+              (try? DiskVersion.read(url)) == written else {
+            throw PublishedConflict(report:"提交时文件发生变化，未自动回滚。请保留编辑稿并核对以下路径。\n" + report)
+        }
+        if target.previous != nil && unlinkat(staging,"exchange",0) != 0 {
+            return (written.identity,"交换文件未清理。\n" + report)
+        }
+        return (written.identity,cleanup() ? nil : "暂存清理未完成。\n" + report)
     }
 }
 

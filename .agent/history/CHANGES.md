@@ -18,3 +18,4 @@
 - 2026-12-29 | update | 按所有者要求明确[发布后归档流程](../../docs/RELEASING.md)，通过独立文档 PR 提交外部审查，更新[交接](../HANDOFF.md)与[未决项](../MEMORY_GAPS.md)。
 - 2026-12-29 | update | [PR #4](https://github.com/TheShyWR/REA-Typora-Project/pull/4) 首轮审查（`04e61c1`）后，移除交接修订可延至下一版的旧规则，[交接](../HANDOFF.md)改为引导接续时在 GitHub 核实审查和合并状态。
 - 2026-12-30 | update | GitHub 仓库由 `TheShyWR/REA-Typora-Project` 更名为 [TheShyWR/REA-Markdown](https://github.com/TheShyWR/REA-Markdown)。核对仓库 ID，更新本地 origin、现行链接与[交接](../HANDOFF.md)，保留原始历史证据。
+- 2027-01-01 | update | 0.48.1 第一阶段在本地修复普通保存、首存及另存为并发覆盖，记录 [DEC-016](../DECISIONS.md) 和[自验范围](../../docs/VALIDATION.md)，待外部独立审计。

@@ -50,6 +50,10 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        do {
+            let reports = try DocumentStore().pendingSaveReports()
+            if !reports.isEmpty { batchReport("发现未核对的保存记录，未自动改写文件",reports.joined(separator:"\n\n")) }
+        } catch { batchReport("无法读取待核对的保存记录",error.localizedDescription) }
         recoverBatch(onLaunch:true)
         launched = true
         if let icon = Bundle.main.url(forResource:"AppIcon",withExtension:"icns") { NSApp.applicationIconImage = NSImage(contentsOf:icon) }
@@ -150,8 +154,8 @@ final class DesktopApp: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func occupant(_ url: URL, except caller: EditorWindow?) -> EditorWindow? {
         editors.first { editor in
-            guard editor !== caller, let other = editor.current ?? editor.pending else { return false }
-            return DocumentStore.sameFile(url,other)
+            guard editor !== caller else { return false }
+            return [editor.current,editor.pending].compactMap { $0 }.contains { DocumentStore.sameFile(url,$0) }
         }
     }
 

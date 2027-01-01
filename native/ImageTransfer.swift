@@ -8,8 +8,8 @@ final class ImageTransfer {
     private var originals: [(URL,Data)] = []
     private var entries: [(URL,Data)] = []
     private var reused: [(URL,Data)] = []
-    private var createdFiles: [(url:URL, device:dev_t, inode:ino_t, expected:Data)] = []
-    private var createdDirectories: [URL] = []
+    private var createdFiles: [(url:URL, identity:SaveIdentity, expected:Data)] = []
+    private var createdDirectories: [(url:URL, identity:SaveIdentity)] = []
     private let fm = FileManager.default
     init(from original: URL, to target: URL, sources: [String]) throws {
         self.target = target
@@ -62,11 +62,16 @@ final class ImageTransfer {
             try rejectSymlink(current)
             if !fm.fileExists(atPath:current.path) {
                 try fm.createDirectory(at:current,withIntermediateDirectories:false)
-                createdDirectories.append(current)
+                var info = stat()
+                guard lstat(current.path,&info) == 0, info.st_mode & S_IFMT == S_IFDIR else {
+                    throw Self.failure("请核对新附件目录：" + current.path)
+                }
+                createdDirectories.append((current,SaveIdentity(info)))
             }
         }
     }
-    func save(_ text: String, store: DocumentStore, exclusive: Bool = false) throws -> String {
+    func save(_ text: String, store: DocumentStore, exclusive: Bool = false, confirmed: SaveTarget? = nil,
+              beforeCommit: () throws -> Void = {}) throws -> String {
         do {
             for (destination,data) in entries {
                 try makeParents(destination.deletingLastPathComponent())
@@ -75,22 +80,26 @@ final class ImageTransfer {
                 let handle = FileHandle(fileDescriptor:fd,closeOnDealloc:true)
                 var identity = stat()
                 guard fstat(fd,&identity) == 0 else { throw Self.failure("无法核对新附件标识，请核对：" + destination.path) }
-                createdFiles.append((destination,identity.st_dev,identity.st_ino,data))
+                createdFiles.append((destination,SaveIdentity(identity),data))
                 try handle.write(contentsOf:data); try handle.close()
             }
-            for (file,expected) in originals {
-                guard file.resolvingSymlinksInPath().standardizedFileURL.path == file.path,
-                      (try? ImageAssets.inspect(file).0) == expected else { throw Self.failure("原附件在提交前变化，已停止保存：" + file.path) }
+            let warning = try store.save(text,to:target,exclusive:exclusive,confirmed:confirmed,attachments:(entries + reused).map { $0.0 }) {
+                try beforeCommit()
+                for (file,expected) in originals {
+                    guard file.resolvingSymlinksInPath().standardizedFileURL.path == file.path,
+                          (try? ImageAssets.inspect(file).0) == expected else { throw Self.failure("原附件在提交前变化，已停止保存：" + file.path) }
+                }
+                for (file,expected) in reused + entries {
+                    guard file.resolvingSymlinksInPath().standardizedFileURL.path == file.path,
+                          (try? Data(contentsOf:file)) == expected else { throw Self.failure("目标附件在提交前变化，已停止保存：" + file.path) }
+                }
             }
-            for (file,expected) in reused + entries {
-                guard file.resolvingSymlinksInPath().standardizedFileURL.path == file.path,
-                      (try? Data(contentsOf:file)) == expected else { throw Self.failure("目标附件在提交前变化，已停止保存：" + file.path) }
-            }
-            let warning = try store.save(text,to:target,exclusive:exclusive)
             if let warning { return warning }
             let summary = "复制 \(entries.count) 张图片，复用 \(reused.count) 张同内容图片"
             if exclusive { return summary }
             return entries.isEmpty && reused.isEmpty ? "已保存" : "已另存为，" + summary
+        } catch let conflict as PublishedConflict {
+            throw conflict
         } catch {
             var remaining = [String]()
             for file in createdFiles.reversed() {
@@ -100,14 +109,24 @@ final class ImageTransfer {
                     continue
                 }
                 guard file.url.resolvingSymlinksInPath().standardizedFileURL.path == file.url.path,
-                      info.st_dev == file.device, info.st_ino == file.inode,
+                      SaveIdentity(info) == file.identity,
                       (try? Data(contentsOf:file.url)) == file.expected else { remaining.append(file.url.path); continue }
-                do { try fm.removeItem(at:file.url) } catch { remaining.append(file.url.path) }
+                // Isolate first so a late replacement at the public path is never unlinked.
+                let held = file.url.deletingLastPathComponent().appendingPathComponent(".rea-image-" + UUID().uuidString)
+                guard renameatx_np(AT_FDCWD,file.url.path,AT_FDCWD,held.path,UInt32(RENAME_EXCL)) == 0 else {
+                    remaining.append(file.url.path); continue
+                }
+                if let disk = try? DiskVersion.read(held), disk.identity == file.identity, disk.bytes == file.expected,
+                   unlink(held.path) == 0 { continue }
+                let restored = renameatx_np(AT_FDCWD,held.path,AT_FDCWD,file.url.path,UInt32(RENAME_EXCL)) == 0
+                remaining.append(restored ? file.url.path : held.path + " → " + file.url.path)
             }
-            for directory in createdDirectories.reversed() {
+            for (directory,identity) in createdDirectories.reversed() {
+                var info = stat()
                 do {
-                    if directory.resolvingSymlinksInPath().standardizedFileURL.path == directory.path,
-                       try fm.contentsOfDirectory(atPath:directory.path).isEmpty { try fm.removeItem(at:directory) }
+                    if lstat(directory.path,&info) == 0, SaveIdentity(info) == identity,
+                       directory.resolvingSymlinksInPath().standardizedFileURL.path == directory.path,
+                       try fm.contentsOfDirectory(atPath:directory.path).isEmpty, rmdir(directory.path) != 0 { remaining.append(directory.path) }
                 } catch { remaining.append(directory.path) }
             }
             if !remaining.isEmpty { throw Self.failure(error.localizedDescription + "；请核对目标附件：" + remaining.joined(separator:"\n")) }
